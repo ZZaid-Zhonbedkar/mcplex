@@ -1,7 +1,7 @@
 .PHONY: install test lint typecheck check build clean
 
 install:
-	python -m pip install -e ".[dev]"
+	python -m pip install -e ".[dev,server]"
 
 test:
 	python -m pytest
