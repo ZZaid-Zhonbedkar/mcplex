@@ -41,11 +41,19 @@ _encoder = msgspec.json.Encoder()
 
 def decode_message(payload: bytes | str) -> dict[str, Any]:
     """Decode one JSON-RPC object and validate its protocol version."""
+    message = decode_payload(payload)
+    if message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str):
+        raise JSONRPCError(-32600, "Invalid Request")
+    return message
+
+
+def decode_payload(payload: bytes | str) -> dict[str, Any]:
+    """Decode one JSON object without assuming request or response shape."""
     try:
         message = _decoder.decode(payload)
     except msgspec.DecodeError as exc:
         raise JSONRPCError(-32700, "Parse error") from exc
-    if message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str):
+    if not isinstance(message, dict):
         raise JSONRPCError(-32600, "Invalid Request")
     return message
 

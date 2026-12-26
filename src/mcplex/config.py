@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _ENV = re.compile(r"\$\{([A-Z_][A-Z0-9_]*)\}")
 
@@ -37,6 +37,14 @@ class UpstreamConfig(BaseModel):
         if value not in {"stdio", "http"}:
             raise ValueError("transport must be 'stdio' or 'http'")
         return value
+
+    @model_validator(mode="after")
+    def requires_endpoint(self) -> "UpstreamConfig":
+        if self.transport == "stdio" and not self.command:
+            raise ValueError("stdio upstreams require command")
+        if self.transport == "http" and not self.url:
+            raise ValueError("http upstreams require url")
+        return self
 
 
 class MCPlexConfig(BaseModel):
