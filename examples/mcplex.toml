@@ -1,0 +1,16 @@
+[server]
+transport = "http"
+host = "127.0.0.1"
+port = 8080
+
+[routing]
+strategy = "hybrid"
+top_k = 10
+hot_reload_tools = true
+
+[upstreams.database]
+transport = "stdio"
+command = "uvx"
+args = ["mcp-server-postgres", "${DATABASE_URL}"]
+restart_policy = "always"
+

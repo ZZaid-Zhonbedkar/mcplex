@@ -1,0 +1,147 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcplex-gateway"
+version = "0.1.0"
+description = "High-throughput Model Context Protocol (MCP) multiplexer, semantic tool router, and programmable proxy engine."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "MCPlex contributors" }]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "llm",
+    "multiplexer",
+    "proxy",
+    "json-rpc",
+    "semantic-routing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Networking",
+    "Typing :: Typed",
+]
+
+# Core runtime dependencies: lean, high-throughput async wire & validation stack
+dependencies = [
+    "anyio>=4.6.0",
+    "httpx>=0.27.2",
+    "httpx-sse>=0.4.0",
+    "msgspec>=0.18.6",       # Ultra-fast zero-copy JSON-RPC 2.0 encoding/decoding
+    "pydantic>=2.9.0",
+    "typer>=0.12.5",
+    "rich>=13.9.0",
+]
+
+[project.optional-dependencies]
+# Local ONNX + NumPy dense/sparse semantic tool router
+routing = [
+    "numpy>=2.0.0",
+    "onnxruntime>=1.19.0",
+    "tokenizers>=0.20.0",
+]
+# Standalone Streamable HTTP / ASGI gateway server
+server = [
+    "starlette>=0.40.0",
+    "uvicorn[standard]>=0.31.0",
+]
+# Distributed session state & lock backend
+redis = [
+    "redis>=5.1.0",
+]
+# OpenTelemetry distributed tracing & metrics
+otel = [
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+]
+# Convenience bundle for full production deployment
+all = [
+    "numpy>=2.0.0",
+    "onnxruntime>=1.19.0",
+    "tokenizers>=0.20.0",
+    "starlette>=0.40.0",
+    "uvicorn[standard]>=0.31.0",
+    "redis>=5.1.0",
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+]
+# Contributor & CI toolchain
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "respx>=0.21.1",
+    "ruff>=0.7.0",
+    "mypy>=1.12.0",
+]
+
+[project.scripts]
+mcplex = "mcplex.cli:app"
+
+[project.urls]
+Homepage = "https://pypi.org/project/mcplex-gateway/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcplex"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/examples",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ASYNC",  # flake8-async (catches blocking calls in async code)
+    "SIM",    # flake8-simplify
+    "RUF",    # Ruff-specific rules
+]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra -q --strict-markers"
+markers = [
+    "integration: marks multi-upstream process and transport tests",
+    "benchmark: marks latency and throughput benchmarks",
+]
