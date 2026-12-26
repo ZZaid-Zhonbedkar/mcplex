@@ -149,9 +149,10 @@ restart_policy = "always"
 transport = "http"
 url = "https://linear.app"
 timeout_ms = 5000
-Use code with caution.
+
 Start the gateway or inspect active routed tools:
-bash
+
+```bash
 mcplex serve --config mcplex.toml
 mcplex inspect --config mcplex.toml --query "find recent failed database migrations"
 ```
@@ -168,7 +169,6 @@ mcplex/
     ├── routing/         # NumPy/ONNX dense + BM25 sparse schema indexing & dynamic selection
     ├── middleware/      # Async call-chain hooks, token truncation, RBAC, OTEL instrumentation
     └── cli.py           # `mcplex serve`, `mcplex inspect`, `mcplex bench`
-Use code with caution.
 ```
 ---
 
