@@ -1,8 +1,8 @@
 # Releasing MCPlex
 
 MCPlex uses semantic version tags. A tag push builds the wheel and source
-distribution, validates both artifacts, publishes them to PyPI through Trusted
-Publishing, and creates a matching GitHub Release with the artifacts attached.
+distribution, validates both artifacts, and creates a matching GitHub Release
+with the artifacts attached.
 
 ## Release checklist
 
@@ -16,25 +16,14 @@ Publishing, and creates a matching GitHub Release with the artifacts attached.
    ```
 
 4. Monitor the `Release` workflow.
-5. Confirm the package on PyPI and the attached GitHub Release assets.
+5. Confirm the attached GitHub Release assets.
 
 Use a PEP 440 prerelease tag such as `v0.1.0a1` for an alpha or beta. The
 workflow marks alpha, beta, release-candidate, and hyphenated tags as
 prereleases automatically. The tag version must exactly match `pyproject.toml`.
 
-## Required repository setup
+## Release protection
 
-The PyPI project must trust this GitHub repository and the `Release` workflow as
-a Trusted Publisher. Configure these exact values on PyPI:
-
-- Owner: `ZZaid-Zhonbedkar`
-- Repository: `mcplex`
-- Workflow filename: `release.yml`
-- Environment: `release`
-- Project name: `mcplex-gateway`
-
-The GitHub environment named `release` should be protected with an approval
-rule before stable releases are published. PyPI matches the complete OIDC
-claim set, including the environment name; a mismatch produces
-`invalid-publisher`.
+The GitHub `release` environment can still be protected with an approval rule
+before stable GitHub Releases are created.
 
